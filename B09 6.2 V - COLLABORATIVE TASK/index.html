@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>A Single Parent – Good or Bad?</title>
+
+<style>
+
+html,body{
+    margin:0;
+    width:100%;
+    height:100%;
+    overflow:hidden;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    background:url("slide.png") center center no-repeat;
+    background-size:contain;
+    background-color:#f2f2f2;
+}
+
+/* Timer */
+
+#timer{
+    position:fixed;
+    top:20px;
+    right:20px;
+
+    background:rgba(0,0,0,0.75);
+    color:white;
+
+    padding:15px 30px;
+
+    border-radius:15px;
+
+    font-size:70px;
+    font-weight:bold;
+
+    box-shadow:0 4px 12px rgba(0,0,0,.3);
+}
+
+/* Controls */
+
+.controls{
+    position:fixed;
+    bottom:20px;
+    right:20px;
+
+    display:flex;
+    gap:10px;
+}
+
+button{
+    border:none;
+    padding:12px 20px;
+    font-size:18px;
+    border-radius:10px;
+    cursor:pointer;
+}
+
+.start{
+    background:#2e7d32;
+    color:white;
+}
+
+.pause{
+    background:#ef6c00;
+    color:white;
+}
+
+.reset{
+    background:#c62828;
+    color:white;
+}
+
+.full{
+    background:#0d47a1;
+    color:white;
+}
+
+.phase{
+    position:fixed;
+    top:120px;
+    right:20px;
+
+    background:white;
+    padding:10px 18px;
+
+    border-radius:10px;
+
+    font-size:22px;
+    font-weight:bold;
+
+    box-shadow:0 4px 12px rgba(0,0,0,.2);
+}
+
+</style>
+</head>
+<body>
+
+<div id="timer">3:00</div>
+
+<div class="phase" id="phase">
+Discussion Time
+</div>
+
+<div class="controls">
+<button class="start" onclick="startTimer()">▶ Start</button>
+<button class="pause" onclick="pauseTimer()">⏸ Pause</button>
+<button class="reset" onclick="resetTimer()">🔄 Reset</button>
+<button class="full" onclick="goFullscreen()">⛶ Full Screen</button>
+</div>
+
+<script>
+
+let phase = 1;
+let running = false;
+let interval;
+
+const discussionSeconds = 180;
+const decisionSeconds = 60;
+
+let timeLeft = discussionSeconds;
+
+function updateDisplay(){
+
+    const mins = Math.floor(timeLeft/60);
+    const secs = timeLeft%60;
+
+    document.getElementById("timer").textContent =
+        mins + ":" + String(secs).padStart(2,"0");
+}
+
+function startTimer(){
+
+    if(running) return;
+
+    running = true;
+
+    interval = setInterval(()=>{
+
+        timeLeft--;
+
+        updateDisplay();
+
+        if(timeLeft <= 0){
+
+            if(phase === 1){
+
+                alert("Now choose the TWO ideas you agree with most!");
+
+                phase = 2;
+
+                document.getElementById("phase").textContent =
+                "Decision Time";
+
+                timeLeft = decisionSeconds;
+
+                updateDisplay();
+
+            }else{
+
+                clearInterval(interval);
+
+                running = false;
+
+                alert("Time's up!");
+
+            }
+        }
+
+    },1000);
+}
+
+function pauseTimer(){
+
+    running = false;
+
+    clearInterval(interval);
+}
+
+function resetTimer(){
+
+    pauseTimer();
+
+    phase = 1;
+
+    document.getElementById("phase").textContent =
+    "Discussion Time";
+
+    timeLeft = discussionSeconds;
+
+    updateDisplay();
+}
+
+function goFullscreen(){
+
+    if(document.documentElement.requestFullscreen){
+        document.documentElement.requestFullscreen();
+    }
+}
+
+updateDisplay();
+
+</script>
+
+</body>
+</html>
